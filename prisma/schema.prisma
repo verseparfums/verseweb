@@ -1,0 +1,214 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  OUT_OF_STOCK
+  ARCHIVED
+}
+
+enum CouponType {
+  PERCENT
+  FIXED
+}
+
+enum PaymentType {
+  ADVANCE_PAYMENT
+  COD_MEDELLIN
+  COD_NATIONAL
+}
+
+enum SaleStatus {
+  CREATED
+  PAID
+  SHIPPED
+  DELIVERED
+  CANCELED
+}
+
+enum EventType {
+  PAGE_VIEW
+  PRODUCT_VIEW
+  WHATSAPP_CLICK
+  COUPON_MENTIONED
+  SALE_CREATED_MANUAL
+  SALE_PAID
+  SALE_DELIVERED
+  SALE_CANCELED
+  STOCK_OUT
+  PROMO_APPLIED
+}
+
+model Product {
+  id            String        @id @default(cuid())
+  name          String
+  slug          String        @unique
+  brand         String
+  description   String
+  olfactiveNote String?
+  gender        String
+  status        ProductStatus @default(DRAFT)
+  isFeatured    Boolean       @default(false)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  variants      Variant[]
+  productTags   ProductTag[]
+  events        Event[]
+  promotions    Promotion[]
+}
+
+model Variant {
+  id          String   @id @default(cuid())
+  productId   String
+  name        String
+  sizeMl      Int
+  sku         String   @unique
+  stock       Int      @default(0)
+  costCop     Int
+  priceCop    Int
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  saleItems   SaleItem[]
+  events      Event[]
+
+  @@index([productId])
+}
+
+model Tag {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  slug        String       @unique
+  color       String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  productTags ProductTag[]
+}
+
+model ProductTag {
+  productId String
+  tagId     String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([productId, tagId])
+}
+
+model Coupon {
+  id         String     @id @default(cuid())
+  code       String     @unique
+  type       CouponType
+  value      Int
+  startsAt   DateTime?
+  endsAt     DateTime?
+  maxUses    Int?
+  uses       Int        @default(0)
+  isActive   Boolean    @default(true)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  sales      Sale[]
+}
+
+model Promotion {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  type        CouponType
+  value       Int
+  startsAt    DateTime
+  endsAt      DateTime
+  isActive    Boolean  @default(true)
+  applyToAll  Boolean  @default(false)
+  productId   String?
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Lead {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  productId   String?
+  variantId   String?
+  source      String   @default("web")
+  clickedAt   DateTime @default(now())
+  sale        Sale?
+  events      Event[]
+
+  @@index([clickedAt])
+}
+
+model Sale {
+  id              String      @id @default(cuid())
+  leadCode        String?     @unique
+  customerName    String
+  customerPhone   String
+  city            String?
+  paymentType     PaymentType
+  status          SaleStatus  @default(CREATED)
+  subtotalCop     Int
+  discountCop     Int         @default(0)
+  shippingCop     Int         @default(0)
+  totalCop        Int
+  totalCostCop    Int
+  grossProfitCop  Int
+  netProfitCop    Int
+  notes           String?
+  couponId        String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  coupon          Coupon?     @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  items           SaleItem[]
+  invoice         Invoice?
+  lead            Lead?       @relation(fields: [leadCode], references: [code], onDelete: SetNull)
+
+  @@index([createdAt])
+}
+
+model SaleItem {
+  id          String   @id @default(cuid())
+  saleId      String
+  variantId   String
+  quantity    Int
+  unitPrice   Int
+  unitCost    Int
+  createdAt   DateTime @default(now())
+  sale        Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  variant     Variant  @relation(fields: [variantId], references: [id], onDelete: Restrict)
+}
+
+model Invoice {
+  id          String   @id @default(cuid())
+  saleId      String   @unique
+  number      String   @unique
+  issuedAt    DateTime @default(now())
+  pdfUrl      String?
+  createdAt   DateTime @default(now())
+  sale        Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+}
+
+model Event {
+  id          String    @id @default(cuid())
+  type        EventType
+  productId   String?
+  variantId   String?
+  leadCode    String?
+  path        String?
+  meta        Json?
+  createdAt   DateTime  @default(now())
+  product     Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variant     Variant?  @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  lead        Lead?     @relation(fields: [leadCode], references: [code], onDelete: SetNull)
+
+  @@index([type, createdAt])
+  @@index([leadCode])
+}

@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VERSÉ Web Platform
 
-## Getting Started
+Premium perfume catalog website with owner-only admin, WhatsApp conversion flow, analytics funnel, manual sales operations, and QA automation.
 
-First, run the development server:
+## Stack
+- Next.js 16 (App Router) + TypeScript
+- Tailwind CSS
+- Prisma ORM + PostgreSQL (Supabase-ready)
+- JWT owner auth (secure cookie)
+- PDF generation for non-fiscal commercial invoice documents
+- Vitest + Playwright
+
+## Core Capabilities
+- Public premium catalog (no checkout)
+- WhatsApp CTA with lead code attribution
+- Owner-only admin with protected routes
+- Product + variant management
+- Manual WhatsApp sale registration
+- Coupons and discounts
+- Basic finance metrics (profit and ticket)
+- Analytics funnel (click to sale)
+- SEO: metadata + sitemap + robots
+
+## Setup
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Create environment file:
+
+```bash
+cp .env.example .env.local
+```
+
+3. Set secure values in `.env.local`:
+- `AUTH_SECRET`
+- `OWNER_EMAIL`
+- `OWNER_PASSWORD_HASH` (preferred) or `OWNER_PASSWORD` (dev only)
+- `OWNER_TOTP_CODE`
+- `DATABASE_URL` and `DIRECT_URL` when database is ready
+
+4. Optional DB bootstrap (when PostgreSQL is configured):
+
+```bash
+npm run prisma:generate
+npm run prisma:push
+```
+
+5. Run app:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Testing
+Run static and automated checks:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run lint
+npm run typecheck
+npm run test
+npm run test:e2e
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project Docs
+- `IMPLEMENTATION_PLAN.md`
+- `DATABASE_BLUEPRINT.md`
+- `ANALYTICS_SPEC.md`
+- `QA_TEST_PLAN.md`
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Notes
+- If database env vars are missing, the app runs in demo mode with sample data.
+- Admin credentials are environment-based and should be rotated regularly.
