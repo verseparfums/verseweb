@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Image from "next/image";
 import { SiteFooter } from "@/components/public/site-footer";
 import { SiteHeader } from "@/components/public/site-header";
 import { TrackView } from "@/components/public/track-view";
@@ -23,6 +24,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       <SiteHeader />
       <main className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 md:grid-cols-2 md:px-6">
         <section className="rounded-3xl bg-gradient-to-br from-[#32141D] via-[#35151F] to-[#191313] p-8 text-[#F1E9DD]">
+          {product.imageUrl ? (
+            <div className="relative mb-6 h-72 overflow-hidden rounded-2xl border border-[#C8AD83]/30">
+              <Image src={product.imageUrl} alt={product.name} fill className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
+            </div>
+          ) : null}
           <p className="text-xs uppercase tracking-[0.2em] text-[#C8AD83]">{product.brand}</p>
           <h1 className="mt-4 font-serif text-5xl leading-[1.05]">{product.name}</h1>
           <p className="mt-5 text-sm leading-relaxed text-[#F1E9DD]/85">{product.description}</p>

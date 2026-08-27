@@ -30,6 +30,7 @@ export const createProductSchema = z.object({
   name: z.string().min(2),
   slug: z.string().min(2),
   brand: z.string().min(2),
+  imageUrl: z.string().url().optional(),
   description: z.string().min(8),
   gender: z.string().min(2),
   variants: z

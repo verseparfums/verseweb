@@ -16,6 +16,7 @@ export type CatalogProduct = {
   name: string;
   slug: string;
   brand: string;
+  imageUrl?: string | null;
   description: string;
   gender: string;
   status: string;
@@ -47,6 +48,7 @@ export async function getCatalogProducts(): Promise<CatalogProduct[]> {
       name: product.name,
       slug: product.slug,
       brand: product.brand,
+      imageUrl: product.imageUrl,
       description: product.description,
       gender: product.gender,
       status: product.status,

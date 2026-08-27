@@ -52,6 +52,7 @@ model Product {
   name          String
   slug          String        @unique
   brand         String
+  imageUrl      String?
   description   String
   olfactiveNote String?
   gender        String

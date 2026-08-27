@@ -18,31 +18,19 @@ export function CreateProductForm() {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
 
-    const payload = {
-      name: String(formData.get("name") ?? ""),
-      slug: String(formData.get("slug") ?? ""),
-      brand: String(formData.get("brand") ?? ""),
-      description: String(formData.get("description") ?? ""),
-      gender: String(formData.get("gender") ?? ""),
-      variants: [
-        {
-          name: String(formData.get("variantName") ?? initialVariant.name),
-          sizeMl: Number(formData.get("sizeMl") ?? initialVariant.sizeMl),
-          sku: String(formData.get("sku") ?? ""),
-          stock: Number(formData.get("stock") ?? 0),
-          costCop: Number(formData.get("costCop") ?? 0),
-          priceCop: Number(formData.get("priceCop") ?? 0),
-        },
-      ],
-    };
-
     const response = await fetch("/api/admin/products", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      body: formData,
     });
 
-    setStatus(response.ok ? "Producto creado" : "No se pudo crear");
+    if (response.ok) {
+      setStatus("Producto creado con imagen");
+      event.currentTarget.reset();
+      return;
+    }
+
+    const data = (await response.json().catch(() => null)) as { error?: string } | null;
+    setStatus(data?.error ?? "No se pudo crear");
   }
 
   return (
@@ -53,6 +41,13 @@ export function CreateProductForm() {
         <input name="slug" placeholder="slug-producto" required className="rounded-xl border border-[#C8AD83] px-3 py-2 text-sm" />
         <input name="brand" placeholder="Marca" required className="rounded-xl border border-[#C8AD83] px-3 py-2 text-sm" />
         <input name="gender" placeholder="Mujer, Hombre, Unisex" required className="rounded-xl border border-[#C8AD83] px-3 py-2 text-sm" />
+        <input
+          name="image"
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          required
+          className="rounded-xl border border-[#C8AD83] px-3 py-2 text-sm md:col-span-2"
+        />
       </div>
       <textarea name="description" placeholder="Descripcion" required className="mt-3 min-h-24 w-full rounded-xl border border-[#C8AD83] px-3 py-2 text-sm" />
 

@@ -11,6 +11,9 @@ const envSchema = z.object({
   OWNER_PASSWORD: z.string().optional(),
   OWNER_TOTP_CODE: z.string().optional(),
   WHATSAPP_LINK: z.string().url().default("https://wa.me/message/AH4G43DIN7KCM1"),
+  SUPABASE_URL: z.string().url().optional(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
+  SUPABASE_STORAGE_BUCKET: z.string().default("product-images"),
 });
 
 export const env = envSchema.parse({
@@ -24,6 +27,9 @@ export const env = envSchema.parse({
   OWNER_PASSWORD: process.env.OWNER_PASSWORD,
   OWNER_TOTP_CODE: process.env.OWNER_TOTP_CODE,
   WHATSAPP_LINK: process.env.WHATSAPP_LINK,
+  SUPABASE_URL: process.env.SUPABASE_URL,
+  SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+  SUPABASE_STORAGE_BUCKET: process.env.SUPABASE_STORAGE_BUCKET,
 });
 
 export const isDatabaseConfigured = Boolean(env.DATABASE_URL && env.DIRECT_URL);

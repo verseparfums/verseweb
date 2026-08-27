@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { formatCop } from "@/lib/format";
 import type { CatalogProduct } from "@/lib/data";
 
@@ -8,9 +9,21 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
 
   return (
     <article className="group rounded-3xl border border-[#C8AD83]/45 bg-[#F6EFE5] p-4 transition hover:-translate-y-0.5 hover:shadow-xl">
-      <div className="h-52 rounded-2xl bg-gradient-to-br from-[#2A1118] via-[#35151F] to-[#191313] p-6 text-[#F1E9DD]">
-        <p className="text-xs uppercase tracking-[0.22em] text-[#C8AD83]">{product.brand}</p>
-        <h3 className="mt-3 font-serif text-2xl leading-tight">{product.name}</h3>
+      <div className="relative h-52 overflow-hidden rounded-2xl bg-gradient-to-br from-[#2A1118] via-[#35151F] to-[#191313] p-6 text-[#F1E9DD]">
+        {product.imageUrl ? (
+          <Image
+            src={product.imageUrl}
+            alt={product.name}
+            fill
+            className="object-cover"
+            sizes="(max-width: 768px) 100vw, 33vw"
+          />
+        ) : null}
+        <div className="absolute inset-0 bg-black/20" />
+        <div className="relative z-10">
+          <p className="text-xs uppercase tracking-[0.22em] text-[#C8AD83]">{product.brand}</p>
+          <h3 className="mt-3 font-serif text-2xl leading-tight">{product.name}</h3>
+        </div>
       </div>
       <div className="mt-4">
         <div className="flex flex-wrap gap-2">
